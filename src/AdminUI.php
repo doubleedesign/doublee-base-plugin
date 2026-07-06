@@ -27,6 +27,9 @@ class AdminUI {
 		// Also Disable some core ACF fields
 		add_filter('acf/get_field_types', array($this, 'disable_some_acf_fields'));
 
+		// Other ACF modifications
+		add_filter('gettext_acf', array($this, 'customise_acf_labels'), 10, 3);
+
 		// General admin screen customisations
 		add_filter('hidden_meta_boxes', array($this, 'customise_default_hidden_metaboxes'), 10, 2);
 		add_filter('default_hidden_columns', array($this, 'customise_default_hidden_columns'), 10, 2);
@@ -106,6 +109,35 @@ class AdminUI {
         }
 
 		return $field_types;
+	}
+
+	/**
+	 * Customise ACF labels that can't be done when registering fields or by more targeted filters
+	 * @param $translated_text
+	 * @param $text
+	 * @param $domain
+	 *
+	 * @return string
+	 */
+	public function customise_acf_labels($translated_text, $text, $domain): string {
+		if(!is_admin()) {
+			return $translated_text;
+		}
+
+		if($domain !== 'acf') {
+			return $translated_text;
+		}
+
+		global $current_screen;
+		if(isset($current_screen) && $current_screen->id === 'page') {
+			return $translated_text;
+		}
+
+		if($translated_text === 'Add to gallery') {
+			return 'Add files';
+		}
+
+		return $translated_text;
 	}
 
 	/**
