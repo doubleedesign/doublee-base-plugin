@@ -23,8 +23,11 @@ class CPTIndexHandler {
 		add_filter('template_redirect', [$this, 'redirect_to_real_archive_or_custom_link'], 20);
 		add_filter('template_redirect', [$this, 'maybe_redirect_archive'], 25);
 		add_action('acf/include_fields', [$this, 'register_alternative_redirect_field'], 5, 0);
+		add_action('acf/include_fields', [$this, 'register_additional_content_fields'], 10, 0);
 		add_filter('breadcrumbs_filter_post_types', [$this, 'no_breadcrumbs_for_cpt_indexes']);
 		add_filter('post_row_actions', [$this, 'add_link_to_indexed_archive_in_admin_list'], 10, 2);
+		add_filter('default_hidden_meta_boxes', [$this, 'do_not_render_some_default_metaboxes'], 10, 2);
+		add_action('doublee_cpt_show_below_content', [$this, 'render_below_content'], 10, 1);
 	}
 
 	public function register_cpt_index_type(): void {
@@ -310,7 +313,71 @@ class CPTIndexHandler {
 					),
 				),
 			),
+			'position' => 'acf_after_title',
 			'modified' => 1778544672
+		));
+	}
+
+	public function register_additional_content_fields(): void {
+		if(!post_type_exists('shared_content')) {
+			//return;
+		}
+
+		acf_add_local_field_group(array(
+			'key' => 'group_cpt_index_additional_content',
+			'title' => 'Additional content',
+			'fields' => array(
+				array(
+					'key'        => 'field_below_content_group',
+					'label'      => 'Below content',
+					'name'       => 'below_content_group',
+					'type'       => 'group',
+					'layout'     => 'block',
+					'sub_fields' => array(
+						array(
+							'key'           => 'field_below_content_item',
+							'label'         => 'Below content block',
+							'name'          => 'below_content_item',
+							'instructions'  => 'Optionally display common content blocks below the index content.',
+							'type'          => 'post_object',
+							'post_type'     => array(
+								0 => 'shared_content',
+							),
+							'post_status'   => array(
+								0 => 'publish',
+								1 => 'future',
+							),
+							'return_format' => 'id',
+							'ui'            => true,
+							'wrapper'       => array(
+								'width' => '75%',
+							)
+						),
+						array(
+							'key'          => 'field_below_content_show_on_single',
+							'label'        => 'Show on single items',
+							'name'         => 'below_content_show_on_single',
+							'type'         => 'true_false',
+							'instructions' => 'Also display on single items of the indexed post type',
+							'ui'           => true,
+							'wrapper'       => array(
+								'width' => '25%',
+							)
+						)
+					)
+				)
+			),
+			'location' => array(
+				array(
+					array(
+						'param'    => 'post_type',
+						'operator' => '==',
+						'value'    => 'cpt_index',
+					),
+				),
+			),
+			'position' => 'normal',
+			'modified' => 1783296363
 		));
 	}
 
@@ -357,4 +424,38 @@ class CPTIndexHandler {
 		return $actions;
 	}
 
+	public function do_not_render_some_default_metaboxes($hidden, $screen): array {
+		if($screen->post_type === 'cpt_index') {
+			array_push($hidden, 'slugdiv');
+		}
+
+		return $hidden;
+	}
+
+	public function render_below_content($post_type): void {
+		if(!is_post_type_archive($post_type) && !is_singular($post_type)) {
+			return;
+		}
+
+		$index_id = self::get_index_id_for_post_type($post_type);
+		$content = get_field('below_content_group', $index_id);
+		$content_id = $content['below_content_item'] ?? null;
+		if(!$content_id) {
+			return;
+		}
+
+		$post = get_post($content_id);
+		if(!$post) {
+			return;
+		}
+
+		if(is_post_type_archive($post_type)) {
+			echo apply_filters('the_content', $post->post_content);
+		}
+
+		$show_on_single = $content['below_content_show_on_single'] ?? false;
+		if(is_singular($post_type) && $show_on_single) {
+			echo apply_filters('the_content', $post->post_content);
+		}
+	}
 }
