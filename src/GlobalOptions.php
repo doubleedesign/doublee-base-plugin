@@ -19,6 +19,7 @@ class GlobalOptions {
 		add_action('acf/include_fields', [$this, 'register_page_behaviour_fields'], 10, 0);
 		add_filter('acf/load_value/name=logo', [$this, 'load_classicpress_logo'], 10, 3);
 		add_action('acf/save_post', [$this, 'save_classicpress_logo'], 10, 1);
+		add_filter('acf/fields/google_map/api', [$this, 'use_google_maps_api_key_from_global_settings_in_acf_map_fields'], 10, 1);
 	}
 
 	/**
@@ -575,5 +576,11 @@ class GlobalOptions {
 				self::remove_global_setting($fields[$groupIndex]['sub_fields'], $nameOrKey);
 			}
 		}
+	}
+
+	public function use_google_maps_api_key_from_global_settings_in_acf_map_fields($api) {
+		$api['key'] = get_option('options_google_maps_api_key', '');
+
+		return $api;
 	}
 }
