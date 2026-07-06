@@ -390,3 +390,18 @@ label:has(button.acf-js-tooltip) {
 		}
 	}
 }
+
+.post-type-cpt_index {
+
+	.metabox-prefs-container {
+
+		label[for="slugdiv-hide"] {
+			display: none;
+		}
+	}
+
+	.columns-prefs {
+		display: none;
+	}
+
+}
