@@ -30,6 +30,11 @@ class AdminUI {
 		// Other ACF modifications
 		add_filter('gettext_acf', array($this, 'customise_acf_labels'), 10, 3);
 
+		// Do not show ACF UI (field group editor) in production (all fields should be handled through version-controlled PHP once finalised in dev)
+		if (wp_get_environment_type() === 'production') {
+			add_filter('acf/settings/show_admin', '__return_false');
+		}
+
 		// General admin screen customisations
 		add_filter('hidden_meta_boxes', array($this, 'customise_default_hidden_metaboxes'), 10, 2);
 		add_filter('default_hidden_columns', array($this, 'customise_default_hidden_columns'), 10, 2);
