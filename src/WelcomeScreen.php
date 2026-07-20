@@ -14,10 +14,12 @@ class WelcomeScreen {
 
 	public function __construct() {
 		add_action('admin_init', [$this, 'remove_default_welcome_panel']);
+		add_action('wp_dashboard_setup', [$this, 'remove_google_site_kit_widget'], 5);
 		add_action('admin_init', [$this, 'remove_default_metaboxes'], 5);
+		add_filter('user_has_cap', [$this, 'adjust_capability_required_to_view_welcome_panel'], 10, 4);
 		add_action('welcome_panel', [$this, 'custom_dashboard_welcome_panel']);
 
-		add_action('admin_init', [$this, 'always_show_welcome_panel'], 1); 
+		add_action('admin_init', [$this, 'always_show_welcome_panel'], 1);
 		add_action('user_register', [$this, 'ensure_welcome_for_new_user']);
 	}
 
@@ -28,6 +30,36 @@ class WelcomeScreen {
 	 */
 	public function remove_default_welcome_panel(): void {
 		remove_action('welcome_panel', 'wp_welcome_panel');
+	}
+
+	/**
+	 * Google Site Kit calls a private method inside an anonymous function to register its dashboard widget,
+	 * so instead of just unhooking the method we have to find it in the global object and remove it from there.
+	 * @return void
+	 */
+	public function remove_google_site_kit_widget(): void {
+		if(!class_exists('\Google\Site_Kit\Core\Admin\Dashboard')) return;
+
+		global $wp_filter;
+		if (!isset($wp_filter['wp_dashboard_setup'])) return;
+
+		foreach ($wp_filter['wp_dashboard_setup']->callbacks as $priority => $callbacks) {
+			foreach($callbacks as $key => $callback) {
+				$function = $callback['function'];
+				if(!$function instanceof \Closure) continue;
+
+				// Get the class the closure is bound to
+				try {
+					$reflection = new \ReflectionFunction($function);
+					$object = $reflection->getClosureThis();
+					if($object instanceof \Google\Site_Kit\Core\Admin\Dashboard) {
+						unset($wp_filter['wp_dashboard_setup']->callbacks[$priority][$key]);
+					}
+				}
+				catch(\ReflectionException $e) {
+				}
+			}
+		}
 	}
 
 	/**
@@ -202,6 +234,41 @@ class WelcomeScreen {
 			</div>
 		</section>
 		HTML;
+	}
+
+	/**
+	 * The welcome_panel WP action hook only fires for users with the edit_theme_options capability.
+	 * That is, unless we hack our way around it on the user_has_cap filter.
+	 */
+	public function adjust_capability_required_to_view_welcome_panel($all_caps, $caps, $args, $user): array {
+		// Bail if not checking edit_theme_options
+		if($args[0] !== 'edit_theme_options') {
+			return $all_caps;
+		}
+
+		// Bail if the request is not being made from the dashboard screen
+		global $current_screen;
+		if($current_screen->id !== 'dashboard') {
+			return $all_caps;
+		}
+
+		// Bail if the user already has the capability
+		if($user->caps['edit_theme_options']) {
+			return $all_caps;
+		}
+
+		// Bail if the user is only a subscriber and/or customer (no other roles)
+		$roles = $user->roles;
+		if(count($roles) == 1 && ($roles[0] === 'subscriber' || $roles[0] === 'customer')) {
+			return $all_caps;
+		}
+		else if(empty(array_diff($roles, ['subscriber', 'customer']))) {
+			return $all_caps;
+		}
+
+		$all_caps['edit_theme_options'] = true;
+
+		return $all_caps;
 	}
 
 	public function always_show_welcome_panel(): void {
