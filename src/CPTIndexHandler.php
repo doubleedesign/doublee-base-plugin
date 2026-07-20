@@ -347,6 +347,7 @@ class CPTIndexHandler {
 								0 => 'publish',
 								1 => 'future',
 							),
+							'allow_null'    => true,
 							'return_format' => 'id',
 							'ui'            => true,
 							'wrapper'       => array(
