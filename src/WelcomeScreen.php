@@ -248,12 +248,12 @@ class WelcomeScreen {
 
 		// Bail if the request is not being made from the dashboard screen
 		global $current_screen;
-		if($current_screen->id !== 'dashboard') {
+		if(!$current_screen || $current_screen->id !== 'dashboard') {
 			return $all_caps;
 		}
 
 		// Bail if the user already has the capability
-		if($user->caps['edit_theme_options']) {
+		if(isset($user->caps['edit_theme_options']) && $user->caps['edit_theme_options']) {
 			return $all_caps;
 		}
 
