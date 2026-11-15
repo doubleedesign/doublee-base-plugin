@@ -35,6 +35,10 @@ class AdminUI {
 			add_filter('acf/settings/show_admin', '__return_false');
 		}
 
+		// Default login form customisations
+		add_filter('lost_password_html_link', array($this, 'customise_password_reset_link'));
+		add_filter('login_site_html_link', array($this, 'customise_back_to_site_link'));
+
 		// General admin screen customisations
 		add_filter('hidden_meta_boxes', array($this, 'customise_default_hidden_metaboxes'), 10, 2);
 		add_filter('default_hidden_columns', array($this, 'customise_default_hidden_columns'), 10, 2);
@@ -80,9 +84,20 @@ class AdminUI {
 
 		// Login screen
 		add_action('login_enqueue_scripts', [$this, 'login_logo']);
+		add_action('login_enqueue_scripts', [$this, 'login_stylesheet']);
+		if(apply_filters('doublee_frontend_has_wp_login_form', true)) {
+			add_action('wp_enqueue_scripts', [$this, 'login_stylesheet']);
+		}
 	}
 
 
+	function customise_password_reset_link($html): string {
+		return sprintf('<a class="reset-password-link" href="%s">%s</a>', esc_url(wp_lostpassword_url() ), __('Reset password'));
+	}
+
+	function customise_back_to_site_link($html): string {
+		return sprintf('<a href="%s">%s</a>', esc_url(home_url() ), __('&larr; Back to' . ' ' . get_bloginfo('name')));
+	}
 
 	function should_apply_client_theme_in_admin(): bool {
 		if(!is_admin()) {
@@ -676,11 +691,15 @@ class AdminUI {
 		wp_enqueue_style('theme-admin-bar', $this->pluginUrl . 'assets/admin-bar.css', [], DOUBLEE_VERSION);
 	}
 
-	public function login_logo(): void {
-		wp_enqueue_style( 'theme-colours', get_stylesheet_directory_uri() . '/colours.css' );
-		wp_enqueue_style( 'theme-fonts', get_stylesheet_directory_uri() . '/fonts.css' );
-		wp_enqueue_style( 'theme-login', get_stylesheet_directory_uri() . '/login-page.css' );
+	public function login_stylesheet(): void {
+		wp_enqueue_style('doublee-login-defaults', $this->pluginUrl . 'assets/login.css', [], DOUBLEE_VERSION);
+		wp_enqueue_script('doublee-login-buttons', $this->pluginUrl . '/assets/button-hacks.js', [], DOUBLEE_VERSION, true);
+		wp_enqueue_style('theme-colours', get_stylesheet_directory_uri() . '/colours.css');
+		wp_enqueue_style('theme-fonts', get_stylesheet_directory_uri() . '/fonts.css');
+		wp_enqueue_style('theme-login', get_stylesheet_directory_uri() . '/login-page.css');
+	}
 
+	public function login_logo(): void {
 		$custom_logo_id = get_option('options_logo');
 		if ($custom_logo_id) {
 			$logo = wp_get_attachment_image_src($custom_logo_id, 'full');
@@ -688,8 +707,6 @@ class AdminUI {
 			?>
 			<style>
 				body.login.wp-core-ui {
-					font-family: var(--font-family-body, system-ui), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-
 					<?php if($use_dark_bg) { ?>
 						background-color: var(--color-dark) !important;
 					<?php } ?>
@@ -705,27 +722,9 @@ class AdminUI {
 				}
 
 				#login #nav a, #login #backtoblog a {
-					text-decoration: underline;
-					text-decoration-color: transparent;
-					transition: all 0.3s ease;
-
 					<?php if($use_dark_bg) { ?>
 						color: white !important;
 					<?php } ?>
-
-					&:hover, &:focus {
-						text-decoration-color: currentColor;
-					}
-				}
-
-				#wp-submit {
-					background: var(--color-primary);
-					border: var(--color-primary);
-					transition: all 0.3s ease;
-
-					&:hover, &:focus {
-						background: color-mix(in srgb, var(--color-primary) 80%, black);
-					}
 				}
 			</style>
 		<?php }
