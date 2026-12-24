@@ -119,14 +119,14 @@ class AdminUI {
 	public function disable_some_acf_fields($field_types): array {
 		$disable = array(
 			'Basic'    => array('password'),
-            'Advanced' => array('icon_picker', 'color_picker')
-        );
+			'Advanced' => array('icon_picker', 'color_picker')
+		);
 
-        foreach ($disable as $category => $fields) {
-            foreach ($fields as $field) {
-                unset($field_types[$category][$field]);
-            }
-        }
+		foreach ($disable as $category => $fields) {
+			foreach ($fields as $field) {
+				unset($field_types[$category][$field]);
+			}
+		}
 
 		return $field_types;
 	}
@@ -506,15 +506,15 @@ class AdminUI {
 	/**
 	 * Add custom CSS to the admin for stuff added by the plugin
 	 * @return void
-     */
-    public function admin_css(): void {
-        wp_enqueue_style('doublee-plugin-admin', $this->pluginUrl . 'assets/admin-styles.css', [], DOUBLEE_VERSION);
+	 */
+	public function admin_css(): void {
+		wp_enqueue_style('doublee-plugin-admin', $this->pluginUrl . 'assets/admin-styles.css', [], DOUBLEE_VERSION);
 
-	    $current_screen = get_current_screen();
-	    if(method_exists($current_screen, 'is_block_editor') && $current_screen->is_block_editor()) {
-		    wp_enqueue_style('doublee-acf-drag-handle', $this->pluginUrl . 'assets/acf-drag-handle.css', [], DOUBLEE_VERSION);
-	    }
-    }
+		$current_screen = get_current_screen();
+		if(method_exists($current_screen, 'is_block_editor') && $current_screen->is_block_editor()) {
+			wp_enqueue_style('doublee-acf-drag-handle', $this->pluginUrl . 'assets/acf-drag-handle.css', [], DOUBLEE_VERSION);
+		}
+	}
 
 	public function admin_js(): void {
 		$current_screen = get_current_screen();
@@ -704,17 +704,18 @@ class AdminUI {
 		if ($custom_logo_id) {
 			$logo = wp_get_attachment_image_src($custom_logo_id, 'full');
 			$use_dark_bg = apply_filters('doublee_use_dark_bg_on_login_screen', false);
+			$logo_height = apply_filters('doublee_login_logo_height', 80);
 			?>
 			<style>
 				body.login.wp-core-ui {
-					<?php if($use_dark_bg) { ?>
-						background-color: var(--color-dark) !important;
-					<?php } ?>
+				<?php if($use_dark_bg) { ?>
+					background-color: var(--color-dark) !important;
+				<?php } ?>
 				}
 
 				#login h1 a {
 					width: 75%;
-					min-height: 80px;
+					min-height: <?php echo $logo_height; ?>px;
 					background-image: url('<?php echo $logo[0]; ?>') !important;
 					padding-bottom: 0 !important;
 					background-size: contain !important;
@@ -722,9 +723,9 @@ class AdminUI {
 				}
 
 				#login #nav a, #login #backtoblog a {
-					<?php if($use_dark_bg) { ?>
-						color: white !important;
-					<?php } ?>
+				<?php if($use_dark_bg) { ?>
+					color: white !important;
+				<?php } ?>
 				}
 			</style>
 		<?php }
