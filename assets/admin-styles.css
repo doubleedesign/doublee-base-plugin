@@ -309,8 +309,24 @@
 	}
 }
 
-/** ACF fields - block editor sidebar **/
 .editor-sidebar {
+	display: block;
+
+	.editor-sidebar__panel {
+		> [data-orientation="horizontal"] {
+			display: block;
+		}
+
+		.dataforms-layouts-panel__field-control {
+			min-width: fit-content;
+		}
+
+		.dataforms-layouts-panel__field-trigger-icon {
+			width: fit-content;
+		}
+	}
+
+	/** ACF fields when in block editor sidebar **/
 	.acf-block-component.acf-block-panel {
 		.acf-field {
 			/*display: none;*/
