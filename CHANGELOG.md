@@ -1,5 +1,26 @@
 # Double-E Plugin changelog
 
+## Version 4.4.4
+Date: 24 December 2026
+
+- Disable Notes in the block editor by default
+
+## Version 4.4.3
+Date: 15 November 2026
+
+- Removed Xdebug styling because I wasn't using it
+- Fix(UserRolesAndCapabilities): Fix user queries being called too early
+- Fix(WelcomeScreen): Link to Global Settings
+- Fix: For file "galleries" on non-Gutenberg posts, change button text to "Add files"
+- Fix(CPT Indexes): Don't show slugs in edit screen
+- Fix: Load Google Maps key into ACF for admin if present
+- Feat(CPT Indexes): Ability to show shared content blocks
+- Fix: Show Welcome Screen for all users who have higher permissions than subscriber or customer
+- Fix(CPTIndexHandler): Allow clearing field
+- Feat: Don't show ACF in admin in production
+- Fix (WelcomeScreen): Check some fields exist before use
+- Feat(Login): Set up sensible defaults and matching of wp-admin login form and wp_login_form() output
+
 ## Version 4.4.2
 Date: 25 June 2026
 

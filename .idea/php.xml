@@ -7,7 +7,7 @@
     </laravel_pint_settings>
   </component>
   <component name="LaravelPintOptionsConfiguration">
-    <option name="pintJsonPath" value="$PROJECT_DIR$/../vanilla-playground/app/wp-content/plugins/doublee-base-plugin/pint.json" />
+    <option name="pintJsonPath" value="$PROJECT_DIR$/../pint.json" />
   </component>
   <component name="MessDetectorOptionsConfiguration">
     <option name="transferred" value="true" />
@@ -28,9 +28,10 @@
     <include_path>
       <path value="$USER_HOME$/ClientSites/evatt-calisthenics/app/wp-admin" />
       <path value="$USER_HOME$/ClientSites/evatt-calisthenics/app/wp-includes" />
+      <path value="$PROJECT_DIR$/vendor/composer" />
     </include_path>
   </component>
-  <component name="PhpProjectSharedConfiguration" php_language_level="8.3" />
+  <component name="PhpProjectSharedConfiguration" php_language_level="8.4" />
   <component name="PhpStan">
     <PhpStan_settings>
       <PhpStanConfiguration asDefaultInterpreter="true" />

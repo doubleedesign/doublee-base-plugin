@@ -85,6 +85,7 @@ class PluginEntrypoint {
 		new CPTIndexHandler();
 		new MediaHandler();
 		new NavMenuHandler();
+		new BlockEditorHandler();
 
 		if(class_exists('WooCommerce')) {
 			new WooCommerceHandler();
