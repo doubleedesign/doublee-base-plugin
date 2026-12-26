@@ -5,7 +5,7 @@
  *
  * Author:              Double-E Design
  * Author URI:          https://www.doubleedesign.com.au
- * Version:             4.4.4
+ * Version:             4.4.5
  * Requires PHP:        8.4
  * Text Domain:         doublee
  * Requires plugins:    advanced-custom-fields-pro
